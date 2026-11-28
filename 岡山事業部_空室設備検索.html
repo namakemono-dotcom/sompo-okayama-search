@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOMPOケア 岡山事業部 空室・設備比較 検索システム</title>
+  <style>
+    /* 全体の基本設定 */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #f4f6f9;
+      color: #1a1a1a;
+      font-family: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      line-height: 1.6;
+    }
+
+    /* 上部ヘッダー（参考サイト準拠の白背景＋ビジネスブルー下線） */
+    .site-header {
+      background-color: #ffffff;
+      border-bottom: 2px solid #0052cc;
+      padding: 16px 20px;
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-title-area h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #1a1a1a;
+      letter-spacing: 0.01em;
+    }
+
+    .header-desc {
+      margin: 4px 0 0 0;
+      font-size: 0.875rem;
+      color: #4d4d4d;
+    }
+
+    .header-status-area {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .update-badge {
+      background-color: #e8f0fe;
+      color: #0052cc;
+      border: 1px solid #b6d0fb;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .update-badge.is-live {
+      background-color: #e6f4ea;
+      color: #137333;
+      border-color: #a8dab5;
+    }
+
+    .btn-refresh {
+      background-color: #ffffff;
+      color: #0052cc;
+      border: 1px solid #0052cc;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s, opacity 0.15s;
+    }
+
+    .btn-refresh:hover:not(:disabled) {
+      background-color: #e8f0fe;
+    }
+
+    .btn-refresh:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    /* メインコンテナ */
+    .container {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 16px 40px 16px;
+    }
+
+    /* 絞り込み・並び替えパネル */
+    .filter-panel {
+      background-color: #ffffff;
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .filter-group {
+      margin-bottom: 18px;
+    }
+
+    .filter-group:last-of-type {
+      margin-bottom: 16px;
+    }
+
+    .group-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #1a1a1a;
+      border-left: 4px solid #0052cc;
+      padding-left: 10px;
+      margin: 0 0 10px 0;
+    }
+
+    /* チェックボックス型ボタン群 */
+    .checkbox-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .checkbox-grid + .checkbox-grid {
+      margin-top: 10px;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      background-color: #ffffff;
+      color: #1a1a1a;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .filter-chip:hover {
+      border-color: #0052cc;
+      background-color: #f8faff;
+    }
+
+    .filter-chip input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: #0052cc;
+      cursor: pointer;
+    }
+
+    .filter-chip.checked {
+      background-color: #e8f0fe;
+      border-color: #0052cc;
+      color: #0052cc;
+      font-weight: 700;
+    }
+
+    .chip-divider {
+      width: 1px;
+      height: 26px;
+      background-color: #d0d7de;
+      margin: 0 2px;
+    }
+
+    /* 詳細条件プルダウン行 */
+    .select-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #e1e4e8;
+    }
+
+    .select-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 185px;
+      flex: 1;
+    }
+
+    .select-field label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #4d4d4d;
+    }
+
+    .select-control {
+      padding: 7px 10px;
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      background-color: #ffffff;
+      color: #1a1a1a;
+      font-family: inherit;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .select-control:focus {
+      outline: 2px solid #0052cc;
+      border-color: #0052cc;
+    }
+
+    .select-control.active-filter {
+      background-color: #e8f0fe;
+      border-color: #0052cc;
+      color: #0052cc;
+      font-weight: 700;
+    }
+
+    /* パネル下部フッター */
+    .filter-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid #e1e4e8;
+    }
+
+    .result-count-area {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #1a1a1a;
+    }
+
+    .result-count-num {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #0052cc;
+      margin: 0 4px;
+    }
+
+    .footer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sort-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sort-wrap label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #4d4d4d;
+      white-space: nowrap;
+    }
+
+    .btn-clear {
+      background-color: #ffffff;
+      color: #1a1a1a;
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .btn-clear:hover {
+      background-color: #f4f6f9;
+      border-color: #0052cc;
+      color: #0052cc;
+    }
+
+    /* 施設一覧グリッド */
+    .facility-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 16px;
+    }
+
+    .facility-card {
+      background-color: #ffffff;
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* カード最上部の外観写真枠 */
+    .card-photo-link {
+      display: block;
+      position: relative;
+      width: 100%;
+      height: 185px;
+      background-color: #eef1f4;
+      overflow: hidden;
+      border-bottom: 1px solid #eaeef2;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .card-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      transition: transform 0.25s ease;
+    }
+
+    .card-photo-link:hover .card-photo {
+      transform: scale(1.03);
+    }
+
+    .photo-fallback {
+      display: none;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #5f6368;
+      background-color: #f1f3f4;
+    }
+
+    .card-body {
+      padding: 16px 18px 18px 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* カード上部ヘッダー */
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #eaeef2;
+    }
+
+    .card-title-block {
+      flex: 1;
+    }
+
+    .type-pill {
+      display: inline-block;
+      background-color: #eef1f4;
+      color: #3c4043;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+
+    .facility-name {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .facility-name a {
+      color: #1a1a1a;
+      text-decoration: none;
+    }
+
+    .facility-name a:hover {
+      color: #0052cc;
+      text-decoration: underline;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .status-vacant {
+      background-color: #e6f4ea;
+      color: #137333;
+      border: 1px solid #a8dab5;
+    }
+
+    .status-waiting {
+      background-color: #f1f3f4;
+      color: #5f6368;
+      border: 1px solid #dadce0;
+    }
+
+    /* 基本情報テーブル */
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+    }
+
+    .info-table th {
+      width: 72px;
+      text-align: left;
+      vertical-align: top;
+      color: #4d4d4d;
+      font-weight: 700;
+      padding: 4px 6px 4px 0;
+      white-space: nowrap;
+    }
+
+    .info-table td {
+      vertical-align: top;
+      color: #1a1a1a;
+      padding: 4px 0;
+      white-space: pre-line;
+    }
+
+    .price-text {
+      font-weight: 700;
+      color: #1a1a1a;
+    }
+
+    /* 設備・居室の特徴（2列グリッド） */
+    .spec-section {
+      border-top: 1px solid #eaeef2;
+      padding-top: 12px;
+      margin-bottom: 14px;
+    }
+
+    .spec-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #4d4d4d;
+      margin: 0 0 8px 0;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .spec-cell {
+      background-color: #f8f9fa;
+      border-radius: 4px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.78rem;
+    }
+
+    .spec-cell-full {
+      grid-column: 1 / -1;
+    }
+
+    .spec-label {
+      color: #4d4d4d;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .spec-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-align: right;
+      line-height: 1.3;
+    }
+
+    .badge-good {
+      background-color: #e6f4ea;
+      color: #137333;
+    }
+
+    .badge-warn {
+      background-color: #fef7e0;
+      color: #b06000;
+    }
+
+    .badge-blue {
+      background-color: #e8f0fe;
+      color: #0052cc;
+    }
+
+    .badge-muted {
+      background-color: #f1f3f4;
+      color: #5f6368;
+    }
+
+    /* カード下部ホームページリンクボタン */
+    .card-footer {
+      padding-top: 10px;
+      border-top: 1px solid #eaeef2;
+    }
+
+    .btn-hp {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background-color: #0052cc;
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      transition: background-color 0.15s;
+    }
+
+    .btn-hp:hover {
+      background-color: #003d99;
+    }
+
+    /* 該当0件時の表示 */
+    .empty-state {
+      grid-column: 1 / -1;
+      background-color: #ffffff;
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    .empty-state p {
+      margin: 0 0 16px 0;
+      font-size: 1rem;
+      color: #4d4d4d;
+      font-weight: 700;
+    }
+
+    .btn-empty-reset {
+      background-color: #0052cc;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 20px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-empty-reset:hover {
+      background-color: #003d99;
+    }
+
+    /* スマホ対応 */
+    @media (max-width: 600px) {
+      .site-header {
+        padding: 14px 14px;
+      }
+      .container {
+        margin: 16px auto;
+        padding: 0 12px 32px 12px;
+      }
+      .filter-panel {
+        padding: 14px;
+      }
+      .chip-divider {
+        display: none;
+      }
+      .select-field {
+        min-width: 100%;
+      }
+      .facility-list {
+        grid-template-columns: 1fr;
+      }
+      .card-photo-link {
+        height: 165px;
+      }
+      .card-body {
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ヘッダー -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-title-area">
+        <h1>SOMPOケア 岡山事業部 空室・設備比較 検索システム</h1>
+        <p class="header-desc">
+          チェックや条件を選んだホームをリアルタイムで表示します（元のGoogleスプレッドシートを更新すると自動で最新内容が反映されます。各ご利用者さまの端末内で動作するため、複数人が同時に操作しても条件は混ざりません）
+        </p>
+      </div>
+      <div class="header-status-area">
+        <div class="update-badge" id="updateDateBadge">更新日：2026/11/28</div>
+        <button type="button" class="btn-refresh" id="btnRefreshData">最新情報に更新</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 絞り込み・並び替えパネル -->
+    <section class="filter-panel" aria-label="検索条件">
+
+      <!-- グループ1：基本条件 -->
+      <div class="filter-group">
+        <h2 class="group-title">基本条件</h2>
+        <div class="checkbox-grid">
+          <label class="filter-chip checked" id="chipVacant">
+            <input type="checkbox" id="chkVacantOnly" checked>
+            <span>空室ありのみ表示</span>
+          </label>
+
+          <span class="chip-divider" aria-hidden="true"></span>
+
+          <label class="filter-chip">
+            <input type="checkbox" class="chk-type" value="介護付き">
+            <span>介護付き</span>
+          </label>
+          <label class="filter-chip">
+            <input type="checkbox" class="chk-type" value="サービス付き">
+            <span>サービス付き</span>
+          </label>
+          <label class="filter-chip">
+            <input type="checkbox" class="chk-type" value="グループホーム">
+            <span>グループホーム</span>
+          </label>
+        </div>
+
+        <div class="checkbox-grid">
+          <label class="filter-chip">
+            <input type="checkbox" class="chk-area" value="岡山市北区">
+            <span>岡山市北区</span>
+          </label>
+          <label class="filter-chip">
+            <input type="checkbox" class="chk-area" value="岡山市中区">
+            <span>岡山市中区</span>
+          </label>
+          <label class="filter-chip">
+            <input type="checkbox" class="chk-area" value="岡山市南区">
+            <span>岡山市南区</span>
+          </label>
+          <label class="filter-chip">
+            <input type="checkbox" class="chk-area" value="倉敷市">
+            <span>倉敷市</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- グループ2：設備・居室条件（マスタデータH列〜P列） -->
+      <div class="filter-group">
+        <h2 class="group-title">設備・居室条件（チェックした条件をすべて満たすホームを表示）</h2>
+        <div class="checkbox-grid">
+          <label class="filter-chip">
+            <input type="checkbox" id="chkHiraya">
+            <span>平屋建て</span>
+          </label>
+          <label class="filter-chip">
+            <input type="checkbox" id="chkToiletRoom">
+            <span>居室内トイレあり</span>
+          </label>
+          <label class="filter-chip">
+            <input type="checkbox" id="chkBedBuiltIn">
+            <span>ベッド備え付け</span>
+          </label>
+          <label class="filter-chip">
+            <input type="checkbox" id="chkCloset">
+            <span>クローゼットあり</span>
+          </label>
+          <label class="filter-chip">
+            <input type="checkbox" id="chkKitchenAll">
+            <span>居室内キッチンあり</span>
+          </label>
+          <label class="filter-chip">
+            <input type="checkbox" id="chkWifi">
+            <span>フリーWiFiあり</span>
+          </label>
+          <label class="filter-chip">
+            <input type="checkbox" id="chkAnnex">
+            <span>併設施設あり</span>
+          </label>
+        </div>
+
+        <!-- 詳細条件プルダウン -->
+        <div class="select-grid">
+          <div class="select-field">
+            <label for="selDining">ダイニング配置</label>
+            <select id="selDining" class="select-control">
+              <option value="">すべて</option>
+              <option value="各階ダイニング">各階ダイニング</option>
+              <option value="1階集合ダイニング">1階集合ダイニング</option>
+              <option value="1階ダイニング">1階ダイニング</option>
+              <option value="各ユニットダイニング">各ユニットダイニング</option>
+            </select>
+          </div>
+
+          <div class="select-field">
+            <label for="selBath">浴室タイプ</label>
+            <select id="selBath" class="select-control">
+              <option value="">すべて</option>
+              <option value="全居室完備">全居室完備</option>
+              <option value="シャワールーム付き居室">シャワールーム付き居室（共用もあり）</option>
+              <option value="共用のみ">共用のみ</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- フッター行：該当件数・並び替え・条件解除 -->
+      <div class="filter-footer">
+        <div class="result-count-area">
+          該当施設：<span class="result-count-num" id="resultCount">9</span>件
+        </div>
+
+        <div class="footer-controls">
+          <div class="sort-wrap">
+            <label for="selSort">並び替え：</label>
+            <select id="selSort" class="select-control">
+              <option value="default">標準順</option>
+              <option value="priceAsc">月額料金が安い順</option>
+              <option value="priceDesc">月額料金が高い順</option>
+              <option value="roomsDesc">居室数が多い順</option>
+              <option value="roomsAsc">居室数が少ない順</option>
+              <option value="closet">クローゼット優先</option>
+              <option value="bathPriority">浴室優先</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn-clear" id="btnClearAll">条件をすべて解除</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 施設カード一覧 -->
+    <section class="facility-list" id="facilityList" aria-live="polite"></section>
+  </main>
+
+  <script>
+    // スプレッドシートの最新マスタデータ（全14ホーム・各公式ホームページURL・外観写真URL・クローゼット有無込み）
+    var DEFAULT_FACILITIES = [
+      {
+        order: 1,
+        status: "空室あり",
+        name: "そんぽの家 東岡山",
+        url: "https://www.sompocare.com/service/home/kaigo/H000137/",
+        photo: "https://assets.sompocare.com/business/H000137/facility/1765353078/01f54de7.jpg",
+        type: "介護付き",
+        priceText: "月額利用料（税込）\n180,374円※電気代別",
+        priceNum: 180374,
+        address: "〒703-8227\n岡山県岡山市中区兼基253-3",
+        area: "岡山市中区",
+        commonEquip: "全居室個室 洗面台\nエアコン完備",
+        rooms: 46,
+        dining: "各階ダイニング",
+        hiraya: "―",
+        toilet: "居室内あり",
+        bed: "備え付け",
+        closet: "―",
+        shower: "―",
+        bath: "共用のみ",
+        kitchen: "―",
+        wifi: "―",
+        annex: "―"
+      },
+      {
+        order: 2,
+        status: "待機受付中",
+        name: "そんぽの家 岡山平井",
+        url: "https://www.sompocare.com/service/home/kaigo/H000132",
+        photo: "https://assets.sompocare.com/business/H000132/facility/1764161352/8ab43148.jpg",
+        type: "介護付き",
+        priceText: "月額利用料（税込）\n230,514円 ～240,514円",
+        priceNum: 230514,
+        address: "〒703-8282\n岡山県岡山市中区平井3-1066-2",
+        area: "岡山市中区",
+        commonEquip: "全居室個室 洗面台\nエアコン完備",
+        rooms: 30,
+        dining: "1階集合ダイニング",
+        hiraya: "―",
+        toilet: "居室内あり",
+        bed: "備え付け",
+        closet: "―",
+        shower: "○",
+        bath: "共用もあり",
+        kitchen: "―",
+        wifi: "―",
+        annex: "そんぽの家GH岡山平井併設"
+      },
+      {
+        order: 3,
+        status: "空室あり",
+        name: "そんぽの家 南岡山",
+        url: "https://www.sompocare.com/service/home/kaigo/H000160",
+        photo: "https://assets.sompocare.com/business/H000160/facility/1764161437/2964ea39.jpg",
+        type: "介護付き",
+        priceText: "月額利用料（税込）\n180,484円※電気代別",
+        priceNum: 180484,
+        address: "〒701-0211\n岡山県岡山市南区東畦770-7",
+        area: "岡山市南区",
+        commonEquip: "全居室個室 洗面台\nエアコン完備",
+        rooms: 48,
+        dining: "各階ダイニング",
+        hiraya: "―",
+        toilet: "居室内あり",
+        bed: "備え付け",
+        closet: "―",
+        shower: "―",
+        bath: "共用のみ",
+        kitchen: "―",
+        wifi: "―",
+        annex: "―"
+      },
+      {
+        order: 4,
+        status: "空室あり",
+        name: "そんぽの家 岡山平田",
+        url: "https://www.sompocare.com/service/home/kaigo/H000281",
+        photo: "https://assets.sompocare.com/business/H000281/facility/1764746669/0a45f033.jpg",
+        type: "介護付き",
+        priceText: "月額利用料（税込）\n206,044円※電気代・水道代別",
+        priceNum: 206044,
+        address: "〒700-0952\n岡山県岡山市北区平田401-1",
+        area: "岡山市北区",
+        commonEquip: "全居室個室 洗面台\nエアコン完備",
+        rooms: 50,
+        dining: "1階集合ダイニング",
+        hiraya: "―",
+        toilet: "居室内あり",
+        bed: "備え付け",
+        closet: "○",
+        shower: "―",
+        bath: "全居室完備",
+        kitchen: "全居室完備",
+        wifi: "―",
+        annex: "―"
+      },
+      {
+        order: 5,
+        status: "待機受付中",
+        name: "そんぽの家 下中野",
+        url: "https://www.sompocare.com/service/home/kaigo/H000134",
+        photo: "https://assets.sompocare.com/business/H000134/facility/1795156729/9a597b60.jpg",
+        type: "介護付き",
+        priceText: "月額利用料（税込）\n179,274円※電気代別",
+        priceNum: 179274,
+        address: "〒700-0973\n岡山県岡山市北区下中野1228-5",
+        area: "岡山市北区",
+        commonEquip: "全居室個室 洗面台\nエアコン完備",
+        rooms: 46,
+        dining: "各階ダイニング",
+        hiraya: "―",
+        toilet: "居室内あり",
+        bed: "備え付け",
+        closet: "―",
+        shower: "―",
+        bath: "共用のみ",
+        kitchen: "―",
+        wifi: "―",
+        annex: "―"
+      },
+      {
+        order: 6,
+        status: "待機受付中",
+        name: "そんぽの家 西岡山",
+        url: "https://www.sompocare.com/service/home/kaigo/H000147",
+        photo: "https://assets.sompocare.com/business/H000147/facility/1764161395/530a5f20.jpg",
+        type: "介護付き",
+        priceText: "月額利用料（税込）\n180,044円※電気代別",
+        priceNum: 180044,
+        address: "〒700-0964\n岡山県岡山市北区中仙道2-3-2",
+        area: "岡山市北区",
+        commonEquip: "全居室個室 洗面台\nエアコン完備",
+        rooms: 47,
+        dining: "各階ダイニング",
+        hiraya: "―",
+        toilet: "居室内あり",
+        bed: "備え付け",
+        closet: "―",
+        shower: "―",
+        bath: "共用のみ",
+        kitchen: "―",
+        wifi: "―",
+        annex: "―"
+      },
+      {
+        order: 7,
+        status: "空室あり",
+        name: "そんぽの家 津高",
+        url: "https://www.sompocare.com/service/home/kaigo/H000150",
+        photo: "https://assets.sompocare.com/business/H000150/facility/1764721366/76f40ecb.jpg",
+        type: "介護付き",
+        priceText: "月額利用料（税込）\n178,614円※電気代別",
+        priceNum: 178614,
+        address: "〒701-1153\n岡山県岡山市北区富原3663-1",
+        area: "岡山市北区",
+        commonEquip: "全居室個室 洗面台\nエアコン完備",
+        rooms: 33,
+        dining: "1階ダイニング",
+        hiraya: "○",
+        toilet: "居室内あり",
+        bed: "備え付け",
+        closet: "―",
+        shower: "―",
+        bath: "共用のみ",
+        kitchen: "―",
+        wifi: "―",
+        annex: "―"
+      },
+      {
+        order: 8,
+        status: "空室あり",
+        name: "そんぽの家 倉敷西",
+        url: "https://www.sompocare.com/service/home/kaigo/H000434",
+        photo: "https://assets.sompocare.com/business/H000434/facility/1765353107/ed908024.jpg",
+        type: "介護付き",
+        priceText: "月額利用料（税込）\n219,524円～229,524円",
+        priceNum: 219524,
+        address: "〒710-0803\n岡山県倉敷市中島1216-1",
+        area: "倉敷市",
+        commonEquip: "全居室個室 洗面台\nエアコン完備",
+        rooms: 45,
+        dining: "1階集合ダイニング",
+        hiraya: "―",
+        toilet: "居室内あり",
+        bed: "備え付け",
+        closet: "○",
+        shower: "○",
+        bath: "共用もあり",
+        kitchen: "―",
+        wifi: "○",
+        annex: "―"
+      },
+      {
+        order: 9,
+        status: "空室あり",
+        name: "そんぽの家 倉敷",
+        url: "https://www.sompocare.com/service/home/kaigo/H000175",
+        photo: "https://assets.sompocare.com/business/H000175/facility/1764161477/2bb7fdcd.jpg",
+        type: "介護付き",
+        priceText: "月額利用料（税込）\n180,044円※電気代別",
+        priceNum: 180044,
+        address: "〒710-0834\n岡山県倉敷市笹沖341-4",
+        area: "倉敷市",
+        commonEquip: "全居室個室 洗面台\nエアコン完備",
+        rooms: 50,
+        dining: "各階ダイニング",
+        hiraya: "―",
+        toilet: "居室内あり",
+        bed: "備え付け",
+        closet: "―",
+        shower: "―",
+        bath: "共用のみ",
+        kitchen: "―",
+        wifi: "―",
+        annex: "―"
+      },
+      {
+        order: 10,
+        status: "空室あり",
+        name: "そんぽの家 中庄",
+        url: "https://www.sompocare.com/service/home/kaigo/H000128",
+        photo: "https://assets.sompocare.com/business/H000128/facility/1767574015/cddcc7ce.jpg",
+        type: "介護付き",
+        priceText: "月額利用料（税込）\n181,804円",
+        priceNum: 181804,
+        address: "〒710-0003\n岡山県倉敷市平田923-1",
+        area: "倉敷市",
+        commonEquip: "全居室個室 洗面台\nエアコン完備",
+        rooms: 75,
+        dining: "各階ダイニング",
+        hiraya: "―",
+        toilet: "居室内あり",
+        bed: "備え付け",
+        closet: "―",
+        shower: "―",
+        bath: "共用のみ",
+        kitchen: "―",
+        wifi: "―",
+        annex: "―"
+      },
+      {
+        order: 11,
+        status: "待機受付中",
+        name: "そんぽの家 浜の茶屋",
+        url: "https://www.sompocare.com/service/home/kaigo/H000261",
+        photo: "https://assets.sompocare.com/business/H000261/facility/1764721391/e5b60033.jpg",
+        type: "介護付き",
+        priceText: "月額利用料（税込）\n203,214円※電気代・水道代別",
+        priceNum: 203214,
+        address: "〒710-0003\n岡山県倉敷市平田272-1",
+        area: "倉敷市",
+        commonEquip: "全居室個室 洗面台\nエアコン完備",
+        rooms: 49,
+        dining: "1階集合ダイニング",
+        hiraya: "―",
+        toilet: "居室内あり",
+        bed: "備え付け",
+        closet: "○",
+        shower: "―",
+        bath: "全居室完備",
+        kitchen: "全居室完備",
+        wifi: "―",
+        annex: "―"
+      },
+      {
+        order: 12,
+        status: "空室あり",
+        name: "そんぽの家S 東古松",
+        url: "https://www.sompocare.com/service/home/satsuki/H000335",
+        photo: "https://assets.sompocare.com/business/H000335/facility/1764161991/1e0ef849.jpg",
+        type: "サービス付き",
+        priceText: "月額利用料（税込）\n136,790円 ～140,790円\n※食費・電気代・水道代別",
+        priceNum: 136790,
+        address: "〒700-0921\n岡山県岡山市北区東古松1-13-5",
+        area: "岡山市北区",
+        commonEquip: "全居室個室 洗面台\nエアコン完備",
+        rooms: 70,
+        dining: "1階集合ダイニング",
+        hiraya: "―",
+        toilet: "居室内あり",
+        bed: "持ち込み",
+        closet: "○",
+        shower: "―",
+        bath: "全居室完備",
+        kitchen: "全居室完備",
+        wifi: "―",
+        annex: "―"
+      },
+      {
+        order: 13,
+        status: "空室あり",
+        name: "そんぽの家GH 大福",
+        url: "https://www.sompocare.com/service/home/grouphome/H000118",
+        photo: "https://assets.sompocare.com/business/H000118/facility/1764721460/8b6e346f.jpg",
+        type: "グループホーム",
+        priceText: "月額利用料（税込）\n137,300円",
+        priceNum: 137300,
+        address: "〒701-0204\n岡山県岡山市南区大福672",
+        area: "岡山市南区",
+        commonEquip: "全居室個室 洗面台\nエアコン完備",
+        rooms: 27,
+        dining: "各ユニットダイニング",
+        hiraya: "―",
+        toilet: "共用",
+        bed: "備え付け",
+        closet: "―",
+        shower: "―",
+        bath: "共用のみ",
+        kitchen: "―",
+        wifi: "―",
+        annex: "―"
+      },
+      {
+        order: 14,
+        status: "待機受付中",
+        name: "そんぽの家GH 岡山平井",
+        url: "https://www.sompocare.com/service/home/grouphome/H000119",
+        photo: "https://assets.sompocare.com/business/H000119/facility/1764161315/ca52eff1.jpg",
+        type: "グループホーム",
+        priceText: "月額利用料（税込）\n155,300円",
+        priceNum: 155300,
+        address: "〒703-8282\n岡山県岡山市中区平井3-1066-2",
+        area: "岡山市中区",
+        commonEquip: "全居室個室 洗面台\nエアコン完備",
+        rooms: 9,
+        dining: "1階ダイニング",
+        hiraya: "○",
+        toilet: "共用",
+        bed: "備え付け",
+        closet: "―",
+        shower: "―",
+        bath: "共用のみ",
+        kitchen: "―",
+        wifi: "―",
+        annex: "そんぽの家岡山平井併設"
+      }
+    ];
+
+    (function () {
+      var facilitiesData = DEFAULT_FACILITIES.slice();
+
+      var chkVacantOnly = document.getElementById("chkVacantOnly");
+      var typeCheckboxes = Array.prototype.slice.call(document.querySelectorAll(".chk-type"));
+      var areaCheckboxes = Array.prototype.slice.call(document.querySelectorAll(".chk-area"));
+      var chkHiraya = document.getElementById("chkHiraya");
+      var chkToiletRoom = document.getElementById("chkToiletRoom");
+      var chkBedBuiltIn = document.getElementById("chkBedBuiltIn");
+      var chkCloset = document.getElementById("chkCloset");
+      var chkKitchenAll = document.getElementById("chkKitchenAll");
+      var chkWifi = document.getElementById("chkWifi");
+      var chkAnnex = document.getElementById("chkAnnex");
+
+      var selDining = document.getElementById("selDining");
+      var selBath = document.getElementById("selBath");
+      var selSort = document.getElementById("selSort");
+
+      var btnClearAll = document.getElementById("btnClearAll");
+      var resultCountEl = document.getElementById("resultCount");
+      var facilityListEl = document.getElementById("facilityList");
+      var updateDateBadge = document.getElementById("updateDateBadge");
+      var btnRefreshData = document.getElementById("btnRefreshData");
+
+      // Googleスプレッドシート自動連動の設定（マスタデータ）
+      var SHEET_ID = "1lz0wh3DekiQmBq4Je0gQEGVGueKDnjPoDEzMATQzXzo";
+      var SHEET_GID = "159948854";
+
+      // ホーム名（空白除去）から公式ホームページURLと外観写真URLを引く対応表
+      var DEFAULT_BY_NAME = {};
+      for (var dIdx = 0; dIdx < DEFAULT_FACILITIES.length; dIdx++) {
+        var defItem = DEFAULT_FACILITIES[dIdx];
+        DEFAULT_BY_NAME[String(defItem.name).replace(/[\s\u3000]+/g, "")] = defItem;
+      }
+
+      // 〇・○・あり表記やハイフン表記を統一する
+      function normalizeCircleFlag(val) {
+        var str = String(val || "").replace(/[\s\u3000]+/g, "");
+        if (
+          str === "○" || str === "〇" || str === "◯" || str === "◎" || str === "●" ||
+          str === "あり" || str === "有" || str.indexOf("完備") !== -1
+        ) {
+          return "○";
+        }
+        return "―";
+      }
+
+      // 料金文字列から並び替え用の基準金額（数値）を取り出す
+      function extractPriceNumber(priceText) {
+        var normalized = String(priceText || "").replace(/,/g, "");
+        var match = normalized.match(/\d{5,7}/);
+        if (match) {
+          return parseInt(match[0], 10);
+        }
+        var anyNum = normalized.match(/\d+/);
+        return anyNum ? parseInt(anyNum[0], 10) : 9999999;
+      }
+
+      // 住所文字列からエリア区分を取り出す
+      function extractAreaName(addressText) {
+        var text = String(addressText || "");
+        var areas = ["岡山市北区", "岡山市中区", "岡山市南区", "岡山市東区", "倉敷市"];
+        for (var i = 0; i < areas.length; i++) {
+          if (text.indexOf(areas[i]) !== -1) {
+            return areas[i];
+          }
+        }
+        return "";
+      }
+
+      // セルから表示用テキストを取り出す
+      function getCellText(cell) {
+        if (!cell) {
+          return "";
+        }
+        if (cell.f !== undefined && cell.f !== null && String(cell.f).trim() !== "") {
+          return String(cell.f).trim();
+        }
+        if (cell.v !== undefined && cell.v !== null) {
+          return String(cell.v).trim();
+        }
+        return "";
+      }
+
+      // スプレッドシート取得結果を見出し名ベースで解析する
+      function parseGvizTable(table) {
+        if (!table || !Array.isArray(table.rows)) {
+          return [];
+        }
+
+        var cols = Array.isArray(table.cols) ? table.cols : [];
+        var rows = table.rows;
+
+        // 見出し行を特定する（先頭数行から見出し行を探し、見つからない場合に列ラベルを使う）
+        var headerTexts = [];
+        var headerRowIndex = -1;
+        var scanLimit = Math.min(rows.length, 6);
+        for (var r = 0; r < scanLimit; r++) {
+          var rowCells = (rows[r] && rows[r].c) ? rows[r].c : [];
+          var rowStrs = rowCells.map(getCellText);
+          var hasHomeName = rowStrs.some(function (t) { return t.indexOf("ホーム名") !== -1; });
+          var hasStatus = rowStrs.some(function (t) { return t.indexOf("居室状況") !== -1; });
+          if (hasHomeName && hasStatus) {
+            headerTexts = rowStrs;
+            headerRowIndex = r;
+            break;
+          }
+        }
+
+        if (headerRowIndex === -1) {
+          var colLabels = cols.map(function (c) { return String((c && c.label) || "").trim(); });
+          if (colLabels.some(function (t) { return t.indexOf("ホーム名") !== -1 || t.indexOf("居室状況") !== -1; })) {
+            headerTexts = colLabels;
+          }
+        }
+
+        // 見出し文字列の部分一致で列番号を特定（見つからない場合は標準A〜Q列を使用）
+        function findColIndex(keywords, fallbackIndex) {
+          for (var i = 0; i < headerTexts.length; i++) {
+            var labelLower = String(headerTexts[i] || "").replace(/[\s\u3000]+/g, "").toLowerCase();
+            if (!labelLower) {
+              continue;
+            }
+            for (var k = 0; k < keywords.length; k++) {
+              if (labelLower.indexOf(keywords[k].toLowerCase()) !== -1) {
+                return i;
+              }
+            }
+          }
+          return fallbackIndex;
+        }
+
+        var idxMap = {
+          status: findColIndex(["居室状況", "空室"], 0),
+          name: findColIndex(["ホーム名", "施設名"], 1),
+          type: findColIndex(["種別"], 2),
+          price: findColIndex(["料金"], 3),
+          address: findColIndex(["住所", "所在地"], 4),
+          commonEquip: findColIndex(["共通設備"], 5),
+          rooms: findColIndex(["居室数"], 6),
+          dining: findColIndex(["ダイニング"], 7),
+          hiraya: findColIndex(["平屋"], 8),
+          toilet: findColIndex(["トイレ"], 9),
+          bed: findColIndex(["ベッド"], 10),
+          closet: findColIndex(["クローゼット"], 11),
+          shower: findColIndex(["シャワー"], 12),
+          bath: findColIndex(["浴室"], 13),
+          kitchen: findColIndex(["キッチン"], 14),
+          wifi: findColIndex(["wifi", "wi-fi"], 15),
+          annex: findColIndex(["併設"], 16)
+        };
+
+        var result = [];
+        var orderCounter = 1;
+
+        for (var rowIdx = headerRowIndex + 1; rowIdx < rows.length; rowIdx++) {
+          var cells = (rows[rowIdx] && rows[rowIdx].c) ? rows[rowIdx].c : [];
+          var statusVal = getCellText(cells[idxMap.status]);
+          var nameVal = getCellText(cells[idxMap.name]);
+
+          // 空行および見出し行を除外
+          if (!nameVal || nameVal.indexOf("ホーム名") !== -1 || statusVal.indexOf("居室状況") !== -1) {
+            continue;
+          }
+
+          var cleanName = nameVal.replace(/\n+/g, " ").trim();
+          var nameKey = cleanName.replace(/[\s\u3000]+/g, "");
+          var matchedDefault = DEFAULT_BY_NAME[nameKey] || null;
+
+          var typeVal = getCellText(cells[idxMap.type]) || (matchedDefault ? matchedDefault.type : "");
+          var priceTextVal = getCellText(cells[idxMap.price]) || (matchedDefault ? matchedDefault.priceText : "");
+          var addressVal = getCellText(cells[idxMap.address]) || (matchedDefault ? matchedDefault.address : "");
+          var commonEquipVal = getCellText(cells[idxMap.commonEquip]) || (matchedDefault ? matchedDefault.commonEquip : "");
+          var roomsRaw = getCellText(cells[idxMap.rooms]);
+          var roomsMatch = roomsRaw.match(/\d+/);
+          var roomsNum = roomsMatch ? parseInt(roomsMatch[0], 10) : (matchedDefault ? matchedDefault.rooms : 0);
+
+          var diningVal = getCellText(cells[idxMap.dining]) || "―";
+          var hirayaVal = normalizeCircleFlag(getCellText(cells[idxMap.hiraya]));
+          var toiletVal = getCellText(cells[idxMap.toilet]) || "―";
+          var bedVal = getCellText(cells[idxMap.bed]) || "―";
+          var closetVal = normalizeCircleFlag(getCellText(cells[idxMap.closet]));
+          var showerVal = normalizeCircleFlag(getCellText(cells[idxMap.shower]));
+          var bathVal = getCellText(cells[idxMap.bath]) || "―";
+          var kitchenVal = getCellText(cells[idxMap.kitchen]) || "―";
+          var wifiVal = normalizeCircleFlag(getCellText(cells[idxMap.wifi]));
+          var annexRaw = getCellText(cells[idxMap.annex]);
+          var annexVal = (!annexRaw || annexRaw === "-" || annexRaw === "―" || annexRaw === "なし") ? "―" : annexRaw;
+
+          result.push({
+            order: orderCounter++,
+            status: statusVal || "待機受付中",
+            name: cleanName,
+            url: matchedDefault ? matchedDefault.url : "https://www.sompocare.com/service/home/",
+            photo: matchedDefault ? matchedDefault.photo : "",
+            type: typeVal,
+            priceText: priceTextVal,
+            priceNum: extractPriceNumber(priceTextVal),
+            address: addressVal,
+            area: extractAreaName(addressVal) || (matchedDefault ? matchedDefault.area : ""),
+            commonEquip: commonEquipVal,
+            rooms: roomsNum,
+            dining: diningVal,
+            hiraya: hirayaVal,
+            toilet: toiletVal,
+            bed: bedVal,
+            closet: closetVal,
+            shower: showerVal,
+            bath: bathVal,
+            kitchen: kitchenVal,
+            wifi: wifiVal,
+            annex: annexVal
+          });
+        }
+
+        return result;
+      }
+
+      // ダイニング配置プルダウンへ新規表記があれば追加する（選択中の値は維持）
+      function syncDiningOptions(list) {
+        var currentVal = selDining.value;
+        var existing = {};
+        for (var i = 0; i < selDining.options.length; i++) {
+          existing[selDining.options[i].value] = true;
+        }
+        for (var j = 0; j < list.length; j++) {
+          var dVal = list[j].dining;
+          if (dVal && dVal !== "―" && !existing[dVal]) {
+            var opt = document.createElement("option");
+            opt.value = dVal;
+            opt.textContent = dVal;
+            selDining.appendChild(opt);
+            existing[dVal] = true;
+          }
+        }
+        selDining.value = currentVal;
+      }
+
+      // 現在時刻を M/D HH:MM 形式に整形する
+      function formatNowLabel() {
+        var now = new Date();
+        var m = now.getMonth() + 1;
+        var d = now.getDate();
+        var hh = ("0" + now.getHours()).slice(-2);
+        var mm = ("0" + now.getMinutes()).slice(-2);
+        return m + "/" + d + " " + hh + ":" + mm;
+      }
+
+      // Googleスプレッドシートから最新データを読み込む（非同期取得・失敗時は内蔵データを維持）
+      function loadFromGoogleSheet(isManual) {
+        var callbackName = "sompoOkayamaSheetCb_" + new Date().getTime() + "_" + Math.floor(Math.random() * 10000);
+        var scriptEl = null;
+        var finished = false;
+        var timerId = null;
+
+        updateDateBadge.classList.remove("is-live");
+        updateDateBadge.textContent = "最新データ確認中…";
+        if (btnRefreshData) {
+          btnRefreshData.disabled = true;
+        }
+
+        function cleanup() {
+          if (timerId) {
+            clearTimeout(timerId);
+            timerId = null;
+          }
+          if (scriptEl && scriptEl.parentNode) {
+            scriptEl.parentNode.removeChild(scriptEl);
+          }
+          try {
+            delete window[callbackName];
+          } catch (e) {
+            window[callbackName] = undefined;
+          }
+          if (btnRefreshData) {
+            btnRefreshData.disabled = false;
+          }
+        }
+
+        function fallbackToBuiltIn() {
+          updateDateBadge.classList.remove("is-live");
+          updateDateBadge.textContent = "内蔵データ表示中（2026/11/28時点）";
+        }
+
+        window[callbackName] = function (response) {
+          if (finished) {
+            return;
+          }
+          finished = true;
+          cleanup();
+
+          try {
+            if (response && response.status === "ok" && response.table) {
+              var parsed = parseGvizTable(response.table);
+              if (parsed.length > 0) {
+                facilitiesData = parsed;
+                syncDiningOptions(facilitiesData);
+                updateDateBadge.classList.add("is-live");
+                updateDateBadge.textContent = "スプレッドシート連動済み（" + formatNowLabel() + "取得）";
+                renderFacilities();
+                return;
+              }
+            }
+          } catch (err) {
+            // 読み込み解析に失敗した場合は内蔵データを維持する
+          }
+          fallbackToBuiltIn();
+        };
+
+        timerId = setTimeout(function () {
+          if (finished) {
+            return;
+          }
+          finished = true;
+          cleanup();
+          fallbackToBuiltIn();
+        }, 10000);
+
+        scriptEl = document.createElement("script");
+        scriptEl.src =
+          "https://docs.google.com/spreadsheets/d/" + SHEET_ID +
+          "/gviz/tq?gid=" + SHEET_GID +
+          "&tqx=responseHandler:" + encodeURIComponent(callbackName) +
+          "&_=" + new Date().getTime();
+        scriptEl.onerror = function () {
+          if (finished) {
+            return;
+          }
+          finished = true;
+          cleanup();
+          fallbackToBuiltIn();
+        };
+        document.body.appendChild(scriptEl);
+      }
+
+      // 文字のHTMLエスケープ
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      // チェックボックスとプルダウンの見た目を同期
+      function syncControlStyles() {
+        var allChips = document.querySelectorAll(".filter-chip");
+        for (var i = 0; i < allChips.length; i++) {
+          var input = allChips[i].querySelector("input[type='checkbox']");
+          if (input && input.checked) {
+            allChips[i].classList.add("checked");
+          } else {
+            allChips[i].classList.remove("checked");
+          }
+        }
+
+        var filterSelects = [selDining, selBath];
+        for (var j = 0; j < filterSelects.length; j++) {
+          if (filterSelects[j].value !== "") {
+            filterSelects[j].classList.add("active-filter");
+          } else {
+            filterSelects[j].classList.remove("active-filter");
+          }
+        }
+      }
+
+      // 設備バッジの色クラスを判定
+      function getBadgeClass(kind, value) {
+        if (!value || value === "―") {
+          return "badge-muted";
+        }
+        if (kind === "dining") {
+          return "badge-blue";
+        }
+        if (value === "○" || value === "全居室完備" || value === "居室内あり" || value === "備え付け") {
+          return "badge-good";
+        }
+        if (value === "共用もあり" || value === "持ち込み" || value === "共用" || kind === "annex") {
+          return "badge-warn";
+        }
+        return "badge-muted";
+      }
+
+      // 現在の条件で絞り込み・並び替えを実行して描画
+      function renderFacilities() {
+        syncControlStyles();
+
+        var selectedTypes = typeCheckboxes
+          .filter(function (cb) { return cb.checked; })
+          .map(function (cb) { return cb.value; });
+
+        var selectedAreas = areaCheckboxes
+          .filter(function (cb) { return cb.checked; })
+          .map(function (cb) { return cb.value; });
+
+        var filtered = facilitiesData.filter(function (item) {
+          if (chkVacantOnly.checked && item.status !== "空室あり") {
+            return false;
+          }
+          if (selectedTypes.length > 0 && selectedTypes.indexOf(item.type) === -1) {
+            return false;
+          }
+          if (selectedAreas.length > 0 && selectedAreas.indexOf(item.area) === -1) {
+            return false;
+          }
+          if (chkHiraya.checked && item.hiraya !== "○") {
+            return false;
+          }
+          if (chkToiletRoom.checked && item.toilet !== "居室内あり") {
+            return false;
+          }
+          if (chkBedBuiltIn.checked && item.bed !== "備え付け") {
+            return false;
+          }
+          if (chkCloset.checked && item.closet !== "○") {
+            return false;
+          }
+          if (chkKitchenAll.checked && (!item.kitchen || item.kitchen === "―")) {
+            return false;
+          }
+          if (chkWifi.checked && item.wifi !== "○") {
+            return false;
+          }
+          if (chkAnnex.checked && (!item.annex || item.annex === "―")) {
+            return false;
+          }
+          if (selDining.value && item.dining !== selDining.value) {
+            return false;
+          }
+          if (selBath.value === "全居室完備" && item.bath !== "全居室完備") {
+            return false;
+          }
+          if (selBath.value === "シャワールーム付き居室" && item.shower !== "○" && item.bath !== "共用もあり") {
+            return false;
+          }
+          if (selBath.value === "共用のみ" && item.bath !== "共用のみ") {
+            return false;
+          }
+          return true;
+        });
+
+        // 浴室優先順位を判定する（3: 居室に浴室あり ＞ 2: シャワールームあり ＞ 1: 共用のみ等）
+        function getBathPriorityRank(item) {
+          var bathText = String(item.bath || "");
+          if (bathText.indexOf("全居室") !== -1 || bathText.indexOf("居室") !== -1) {
+            return 3;
+          }
+          if (item.shower === "○" || bathText === "共用もあり" || bathText.indexOf("シャワー") !== -1) {
+            return 2;
+          }
+          return 1;
+        }
+
+        // 並び替え処理
+        var sortKey = selSort.value;
+        filtered.sort(function (a, b) {
+          if (sortKey === "priceAsc") {
+            return a.priceNum - b.priceNum || a.order - b.order;
+          }
+          if (sortKey === "priceDesc") {
+            return b.priceNum - a.priceNum || a.order - b.order;
+          }
+          if (sortKey === "roomsDesc") {
+            return b.rooms - a.rooms || a.order - b.order;
+          }
+          if (sortKey === "roomsAsc") {
+            return a.rooms - b.rooms || a.order - b.order;
+          }
+          if (sortKey === "closet") {
+            return (b.closet === "○" ? 1 : 0) - (a.closet === "○" ? 1 : 0) || a.order - b.order;
+          }
+          if (sortKey === "bathPriority") {
+            return getBathPriorityRank(b) - getBathPriorityRank(a) || a.order - b.order;
+          }
+          return a.order - b.order;
+        });
+
+        resultCountEl.textContent = String(filtered.length);
+
+        if (filtered.length === 0) {
+          facilityListEl.innerHTML =
+            '<div class="empty-state">' +
+            '<p>選択した条件に一致するホームはありませんでした。</p>' +
+            '<button type="button" class="btn-empty-reset" id="btnEmptyReset">条件をすべて解除して表示</button>' +
+            '</div>';
+          var btnEmptyReset = document.getElementById("btnEmptyReset");
+          if (btnEmptyReset) {
+            btnEmptyReset.addEventListener("click", resetAllFilters);
+          }
+          return;
+        }
+
+        var cardsHtml = filtered.map(function (item) {
+          var statusClass = item.status === "空室あり" ? "status-vacant" : "status-waiting";
+          var annexText = item.annex && item.annex !== "―" ? item.annex : "なし（―）";
+
+          return (
+            '<article class="facility-card">' +
+              '<a class="card-photo-link" href="' + escapeHtml(item.url) + '" target="_blank" rel="noopener noreferrer">' +
+                '<img class="card-photo" src="' + escapeHtml(item.photo || "") + '" alt="' + escapeHtml(item.name) + 'の外観写真" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'; if(this.nextElementSibling){this.nextElementSibling.style.display=\'flex\';}">' +
+                '<div class="photo-fallback">外観写真を読み込めませんでした<br>（下のボタンから公式サイトでご確認いただけます）</div>' +
+              '</a>' +
+              '<div class="card-body">' +
+                '<div>' +
+                  '<div class="card-header">' +
+                    '<div class="card-title-block">' +
+                      '<span class="type-pill">' + escapeHtml(item.type) + '</span>' +
+                      '<h2 class="facility-name">' +
+                        '<a href="' + escapeHtml(item.url) + '" target="_blank" rel="noopener noreferrer">' +
+                          escapeHtml(item.name) +
+                        '</a>' +
+                      '</h2>' +
+                    '</div>' +
+                    '<span class="status-badge ' + statusClass + '">' + escapeHtml(item.status) + '</span>' +
+                  '</div>' +
+
+                  '<table class="info-table">' +
+                    '<tbody>' +
+                      '<tr><th>料金</th><td class="price-text">' + escapeHtml(item.priceText) + '</td></tr>' +
+                      '<tr><th>所在地</th><td>' + escapeHtml(item.address) + '</td></tr>' +
+                      '<tr><th>居室数</th><td>' + escapeHtml(item.rooms) + '室</td></tr>' +
+                      '<tr><th>共通設備</th><td>' + escapeHtml(item.commonEquip) + '</td></tr>' +
+                    '</tbody>' +
+                  '</table>' +
+
+                  '<div class="spec-section">' +
+                    '<h3 class="spec-title">設備・居室の特徴</h3>' +
+                    '<div class="spec-grid">' +
+                      '<div class="spec-cell spec-cell-full"><span class="spec-label">ダイニング配置</span><span class="spec-badge ' + getBadgeClass("dining", item.dining) + '">' + escapeHtml(item.dining) + '</span></div>' +
+                      '<div class="spec-cell"><span class="spec-label">平屋建て</span><span class="spec-badge ' + getBadgeClass("hiraya", item.hiraya) + '">' + escapeHtml(item.hiraya) + '</span></div>' +
+                      '<div class="spec-cell"><span class="spec-label">トイレ</span><span class="spec-badge ' + getBadgeClass("toilet", item.toilet) + '">' + escapeHtml(item.toilet) + '</span></div>' +
+                      '<div class="spec-cell"><span class="spec-label">ベッド</span><span class="spec-badge ' + getBadgeClass("bed", item.bed) + '">' + escapeHtml(item.bed) + '</span></div>' +
+                      '<div class="spec-cell"><span class="spec-label">クローゼット</span><span class="spec-badge ' + getBadgeClass("closet", item.closet) + '">' + escapeHtml(item.closet || "―") + '</span></div>' +
+                      '<div class="spec-cell"><span class="spec-label">シャワー居室</span><span class="spec-badge ' + getBadgeClass("shower", item.shower) + '">' + escapeHtml(item.shower) + '</span></div>' +
+                      '<div class="spec-cell"><span class="spec-label">浴室</span><span class="spec-badge ' + getBadgeClass("bath", item.bath) + '">' + escapeHtml(item.bath) + '</span></div>' +
+                      '<div class="spec-cell"><span class="spec-label">キッチン</span><span class="spec-badge ' + getBadgeClass("kitchen", item.kitchen) + '">' + escapeHtml(item.kitchen) + '</span></div>' +
+                      '<div class="spec-cell"><span class="spec-label">フリーWiFi</span><span class="spec-badge ' + getBadgeClass("wifi", item.wifi) + '">' + escapeHtml(item.wifi) + '</span></div>' +
+                      '<div class="spec-cell spec-cell-full"><span class="spec-label">併設施設</span><span class="spec-badge ' + getBadgeClass("annex", item.annex) + '">' + escapeHtml(annexText) + '</span></div>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+
+                '<div class="card-footer">' +
+                  '<a class="btn-hp" href="' + escapeHtml(item.url) + '" target="_blank" rel="noopener noreferrer">' +
+                    '公式ホームページを見る ↗' +
+                  '</a>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join("");
+
+        facilityListEl.innerHTML = cardsHtml;
+      }
+
+      // すべての条件を初期状態へリセット（空室ありのみ表示）
+      function resetAllFilters() {
+        var allInputs = document.querySelectorAll(".filter-panel input[type='checkbox']");
+        for (var i = 0; i < allInputs.length; i++) {
+          allInputs[i].checked = false;
+        }
+        chkVacantOnly.checked = true;
+        selDining.value = "";
+        selBath.value = "";
+        selSort.value = "default";
+        renderFacilities();
+      }
+
+      // すべての操作項目へ即時反映イベントを設定
+      var allFilterInputs = document.querySelectorAll(".filter-panel input[type='checkbox']");
+      for (var k = 0; k < allFilterInputs.length; k++) {
+        allFilterInputs[k].addEventListener("change", renderFacilities);
+      }
+
+      var allSelects = [selDining, selBath, selSort];
+      for (var m = 0; m < allSelects.length; m++) {
+        allSelects[m].addEventListener("change", renderFacilities);
+      }
+
+      btnClearAll.addEventListener("click", resetAllFilters);
+
+      if (btnRefreshData) {
+        btnRefreshData.addEventListener("click", function () {
+          loadFromGoogleSheet(true);
+        });
+      }
+
+      // 初期描画（内蔵データを即表示し、続けてスプレッドシートの最新状態を取得）
+      renderFacilities();
+      loadFromGoogleSheet(false);
+
+      // Googleスプレッドシートのウェブアプリとして公開した場合に最新データを自動取得する連携口
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function (payload) {
+            if (payload && Array.isArray(payload.facilities) && payload.facilities.length > 0) {
+              facilitiesData = payload.facilities;
+              if (payload.updatedAt) {
+                updateDateBadge.classList.add("is-live");
+                updateDateBadge.textContent = "更新日：" + payload.updatedAt;
+              }
+              renderFacilities();
+            }
+          })
+          .getFacilityData();
+      }
+    })();
+  </script>
+</body>
+</html>
